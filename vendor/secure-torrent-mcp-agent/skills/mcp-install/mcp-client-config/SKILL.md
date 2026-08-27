@@ -21,6 +21,7 @@ Also copy catalog skills into the harness skill path (see `harness/*.md`). Flatt
 | Cursor | project `.cursor/mcp.json` or `~/.cursor/mcp.json` | `.cursor/skills/<name>/SKILL.md` | point rules at `AGENTS.md` |
 | Grok | Grok client MCP settings (stdio command + env) | `/home/workdir/.grok/skills/<name>/SKILL.md` | load `AGENT.md` as project instructions |
 | Hermes | Hermes MCP + registry | `~/.hermes/skills/<category>/<name>/SKILL.md` | `~/.hermes/agents/<name>/` |
+| VS Code (Copilot) | workspace `.vscode/mcp.json` (top key `servers`) | `.github/skills/<name>/SKILL.md` | `.github/agents/<name>.agent.md` (single file) |
 
 Fix typo when writing Windows Claude path — `%APPDATA%\Claude\claude_desktop_config.json`.
 
@@ -32,6 +33,7 @@ Fix typo when writing Windows Claude path — `%APPDATA%\Claude\claude_desktop_c
 - HTTP/SSE — `{ "url": "http://127.0.0.1:8000/sse" }` or `serverUrl` depending on client. Loopback plus token.
 - Grok — same command/env idea; after editing, reload so `grok-mcp ls` sees the new server.
 - Hermes — `mcp_servers` in `~/.hermes/config.yaml` (command/args/env or url). Prefer `hermes mcp add`. Secrets via `hermes config set` → `~/.hermes/.env`. Optional `manifest.json` next to each `AGENT.md`. Full package steps: `agents/mcp-install-orchestrator/references/hermes-install.md`.
+- VS Code — workspace `.vscode/mcp.json`, top key `servers` (not `mcpServers`), each stdio entry needs `"type": "stdio"`. Reload from the MCP view after editing.
 
 Merge with existing servers. Do not wipe unrelated entries.
 
@@ -40,7 +42,7 @@ Merge with existing servers. Do not wipe unrelated entries.
 ```bash
 ROOT=/path/to/secure-torrent-mcp-agent
 
-# Claude / Cursor / Grok (flatten)
+# Claude / Cursor / Grok / VS Code (flatten)
 for s in torrent/qbittorrent-mcp torrent/transmission-mcp torrent/deluge-mcp \
          torrent/torrent-search-choose torrent/torrent-index-search \
          malware/scan-orchestrate malware/clamav-local malware/virustotal-lookup \
@@ -50,6 +52,7 @@ for s in torrent/qbittorrent-mcp torrent/transmission-mcp torrent/deluge-mcp \
   name=$(basename "$s")
   # dest is harness-specific; example Grok
   cp -R "$ROOT/skills/$s" "/home/workdir/.grok/skills/$name"
+  # VS Code workspace: cp -R "$ROOT/skills/$s" ".github/skills/$name"
 done
 
 # Hermes (keep category)

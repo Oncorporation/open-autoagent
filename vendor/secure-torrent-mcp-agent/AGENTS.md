@@ -1,6 +1,6 @@
 # Agents
 
-Each agent folder is portable. Minimum file is `AGENT.md`. Optional `manifest.json` can be added later for Hermes registry.
+Each agent folder is portable. Minimum file is `AGENT.md`. All four agents carry a `manifest.json` for the Hermes registry.
 
 ## download-orchestrator
 

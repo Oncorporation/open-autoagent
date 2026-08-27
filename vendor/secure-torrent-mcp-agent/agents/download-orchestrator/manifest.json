@@ -2,7 +2,7 @@
   "name": "download-orchestrator",
   "version": "1.0",
   "role": "orchestrator",
-  "harnesses": ["grok", "hermes", "claude", "cursor"],
+  "harnesses": ["grok", "hermes", "claude", "cursor", "vscode"],
   "delegates": ["torrent-subagent", "malware-scan-subagent"],
   "skills": []
 }

@@ -2,7 +2,7 @@
   "name": "mcp-install-orchestrator",
   "version": "1.2",
   "role": "orchestrator",
-  "harnesses": ["grok", "hermes", "claude", "cursor"],
+  "harnesses": ["grok", "hermes", "claude", "cursor", "vscode"],
   "skills": [
     "mcp-server-catalog",
     "mcp-install-docker",

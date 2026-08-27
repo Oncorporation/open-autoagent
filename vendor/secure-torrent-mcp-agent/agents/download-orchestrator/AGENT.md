@@ -3,7 +3,7 @@ name: download-orchestrator
 description: Orchestrate torrent search-and-download then malware scan. Use when the user wants a file fetched via BitTorrent MCP and verified before use.
 metadata:
   role: orchestrator
-  harnesses: [grok, hermes, claude, cursor]
+  harnesses: [grok, hermes, claude, cursor, vscode]
   delegates:
     - torrent-subagent
     - malware-scan-subagent

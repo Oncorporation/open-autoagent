@@ -1,9 +1,9 @@
 ---
 name: mcp-install-orchestrator
-description: Install torrent and antivirus MCP servers for Docker or native hosts and write client config for Grok, Hermes, Claude, or Cursor. Collect every password and API key through a question-and-answer dialog before writing config.
+description: Install torrent and antivirus MCP servers for Docker or native hosts and write client config for Grok, Hermes, Claude, Cursor, or VS Code. Collect every password and API key through a question-and-answer dialog before writing config.
 metadata:
   role: orchestrator
-  harnesses: [grok, hermes, claude, cursor]
+  harnesses: [grok, hermes, claude, cursor, vscode]
   skills:
     - mcp-server-catalog
     - mcp-install-docker
@@ -24,7 +24,7 @@ Ask one cluster at a time. Wait for answers. Do not skip a required question by 
 
 ### A. Host and harness
 
-1. Which harness? `grok` | `hermes` | `claude` | `cursor` (required)
+1. Which harness? `grok` | `hermes` | `claude` | `cursor` | `vscode` (required)
 2. Install mode? `docker` | `native` (required)
 3. Working directory for compose/data if Docker? (default `~/mcp-torrent`)
 4. Is `docker` / `uvx` / `npx` / the client binary already on PATH? Probe, then confirm.

@@ -74,7 +74,7 @@ hermes skills install Oncorporation/secure-torrent-mcp-agent/skills/torrent/qbit
 
 Clone + copy (or `external_dirs`) is the supported way to install the whole package.
 
-### Claude / Cursor / Grok (flatten)
+### Claude / Cursor / Grok / VS Code (flatten)
 
 ```bash
 # Claude Code — project-local
@@ -87,6 +87,7 @@ cp -R "$CATALOG/agents/." .claude/agents/
 # Claude Desktop user skills: ~/.claude/skills/<name>/
 # Cursor: .cursor/skills/<name>/
 # Grok: /home/workdir/.grok/skills/<name>/  (or the Grok user-skills dir)
+# VS Code (Copilot): .github/skills/<name>/  (agents become .github/agents/<name>.agent.md — see harness/vscode.md)
 ```
 
 MCP JSON snippets: `skills/mcp-install/mcp-client-config/references/snippets.md`.
@@ -151,7 +152,8 @@ secure-torrent-mcp-agent/
     ├── grok.md
     ├── hermes.md
     ├── claude.md
-    └── cursor.md
+    ├── cursor.md
+    └── vscode.md
 ```
 
 ## Wiring
@@ -179,5 +181,5 @@ User
 - Torrent skills cover legal distribution only (Linux ISOs, public-domain, content the user is authorized to fetch).
 - Scan skills never upload private files to a public sandbox unless the user explicitly opts in.
 - Install skills pin repo URLs and distinguish Docker vs native.
-- `name` in frontmatter must equal the folder name (kebab-case).
+- `name` in frontmatter must equal the folder name (kebab-cCursor, or VS Code. Hermes keeps category folders (`~/.hermes/skills/<category>/<name>/`). Hermes MCP is `mcp_servers` in `~/.hermes/config.yaml` — see `agents/mcp-install-orchestrator/references/hermes-install.md`. VS Code MCP is `.vscode/mcp.json` (top key `servers`) — see `harness/vscode
 - Flatten category folders when copying into Grok, Claude, or Cursor. Hermes keeps category folders (`~/.hermes/skills/<category>/<name>/`). Hermes MCP is `mcp_servers` in `~/.hermes/config.yaml` — see `agents/mcp-install-orchestrator/references/hermes-install.md`.

@@ -85,6 +85,52 @@ If the workspace uses the older shape:
 }
 ```
 
+## VS Code (Copilot)
+
+Workspace `.vscode/mcp.json` — top key `servers` (not `mcpServers`), stdio entries need `"type": "stdio"`:
+
+```json
+{
+  "servers": {
+    "qbittorrent": {
+      "type": "stdio",
+      "command": "qbittorrent-mcp-rs",
+      "args": [
+        "--qbittorrent-host", "127.0.0.1",
+        "--qbittorrent-port", "8080",
+        "--qbittorrent-username", "admin",
+        "--qbittorrent-password", "CHANGE_ME"
+      ]
+    },
+    "transmission": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["transmission-mcp"],
+      "env": {
+        "TRANSMISSION_URL": "http://127.0.0.1:9091",
+        "TRANSMISSION_USER": "CHANGE_ME",
+        "TRANSMISSION_PASS": "CHANGE_ME"
+      }
+    },
+    "torrent-search": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["torrent-search-mcp", "--mode", "stdio"]
+    },
+    "virustotal": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@burtthecoder/mcp-virustotal"],
+      "env": {
+        "VIRUSTOTAL_API_KEY": "CHANGE_ME"
+      }
+    }
+  }
+}
+```
+
+Reload from the MCP view (or reload the window) after editing. Confirm tools appear in the MCP panel before running download-orchestrator.
+
 ## Grok
 
 Register the same command + args + env in Grok MCP settings. After reload:
