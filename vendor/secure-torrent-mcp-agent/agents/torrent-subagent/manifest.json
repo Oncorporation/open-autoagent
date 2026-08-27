@@ -1,0 +1,13 @@
+{
+  "name": "torrent-subagent",
+  "version": "1.0",
+  "role": "subagent",
+  "parent": "download-orchestrator",
+  "skills": [
+    "torrent-search-choose",
+    "qbittorrent-mcp",
+    "transmission-mcp",
+    "deluge-mcp",
+    "torrent-index-search"
+  ]
+}

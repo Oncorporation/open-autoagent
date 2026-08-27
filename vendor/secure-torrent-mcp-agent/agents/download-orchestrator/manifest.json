@@ -1,0 +1,8 @@
+{
+  "name": "download-orchestrator",
+  "version": "1.0",
+  "role": "orchestrator",
+  "harnesses": ["grok", "hermes", "claude", "cursor"],
+  "delegates": ["torrent-subagent", "malware-scan-subagent"],
+  "skills": []
+}

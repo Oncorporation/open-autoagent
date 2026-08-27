@@ -1,0 +1,14 @@
+{
+  "name": "mcp-install-orchestrator",
+  "version": "1.2",
+  "role": "orchestrator",
+  "harnesses": ["grok", "hermes", "claude", "cursor"],
+  "skills": [
+    "mcp-server-catalog",
+    "mcp-install-docker",
+    "mcp-install-native",
+    "mcp-client-config"
+  ],
+  "secrets_dialog": "references/secrets-dialog.md",
+  "hermes_install": "references/hermes-install.md"
+}

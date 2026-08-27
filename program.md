@@ -8,15 +8,33 @@ harness in `agent.py` so the agent gets better at solving tasks on its own.
 
 ## Directive
 
-Build a generally capable autonomous coding and terminal agent.
+Build an autonomous download-then-scan harness for authorized torrent
+fetches, matching vendor/secure-torrent-mcp-agent.
 
-The agent receives a natural-language task instruction, works inside a sandboxed
-environment, and must produce the correct final artifact or system state.
+Orchestrator split (do not collapse):
+- download-orchestrator (no direct torrent/scanner MCP calls)
+- torrent-subagent (search, present choices, add one item, return path)
+- malware-scan-subagent (scan only named paths)
 
-Evaluation is done by task-specific verifiers.
+Rules:
+- Ask before adding when more than one plausible hit exists.
+- Scan named paths only.
+- Never mark a file safe if ClamAV (or the mock scanner) did not run.
+- Authorized content only — Linux ISOs, public domain, operator-authorized.
+  Refuse everything else.
+- If torrent or scanner tools are missing, tell the operator to run
+  mcp-install-orchestrator. Do not invent servers.
 
-Do NOT change the model from `gpt-5` unless the human explicitly changes that
-constraint.
+Model lock:
+- LLM_PROVIDER=ollama
+- MODEL=qwen3.8:27b-mtp-q8_0
+- Endpoint http://192.168.1.41:11434 (no /v1 suffix)
+- Do not switch to a cloud model.
+- Thinking off for tool loops.
+- Harbor concurrency 1.
+
+Evaluation is Harbor task score (passed, avg_score).
+The first run is always the unmodified baseline.
 
 ## Setup
 
@@ -112,7 +130,7 @@ performance with simpler code is a real improvement.
 
 ```bash
 docker build -f Dockerfile.base -t autoagent-base .
-rm -rf jobs; mkdir -p jobs && uv run harbor run -p tasks/ -n 100 --agent-import-path agent:AutoAgent -o jobs --job-name latest > run.log 2>&1
+rm -rf jobs; mkdir -p jobs && uv run harbor run -p tasks/ -n 1 --agent-import-path agent:AutoAgent -o jobs --job-name latest > run.log 2>&1
 ```
 
 This assumes the current branch includes benchmark tasks.
