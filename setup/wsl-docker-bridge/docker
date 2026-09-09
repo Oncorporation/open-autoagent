@@ -55,6 +55,16 @@ if [ "$have_env" = "1" ]; then
 fi
 
 if [ "${#ARGS[@]}" -gt 0 ] && [ "${ARGS[0]}" = "compose" ]; then
+  # The compose child must see the REWRITTEN drive form of these vars in its
+  # OWN environment: shell env takes precedence over --env-file during
+  # ${VAR} interpolation, so a raw WSL CONTEXT_DIR (e.g. forwarded via
+  # WSLENV) would beat the env file and make the build context resolve
+  # relative to --project-directory ("unable to prepare context: path
+  # ...environment\mnt\d\... not found").
+  EXENV=()
+  for var in CONTEXT_DIR PROJECT_DIR PREBUILT_IMAGE_NAME; do
+    if [ -n "${!var}" ]; then EXENV+=("$var=$(rewrite "${!var}")"); fi
+  done
   # Bind-mount SOURCE fix (verified 2026-07): the Windows daemon resolves
   # volume sources on Windows. WSL paths in the compose file body
   # (/mnt/d/tmp/x) silently become auto-created empty C:\mnt\d\tmp\x
@@ -79,8 +89,8 @@ if [ "${#ARGS[@]}" -gt 0 ] && [ "${ARGS[0]}" = "compose" ]; then
   # --env-file is a global compose flag: it must precede the subcommand.
   SUB=("${EFLAGS[@]}" "${ARGS[@]:1}")
   if [ "${#SUB[@]}" -gt 0 ]; then
-    exec "$COMPX" "${SUB[@]}"
+    exec env "$EXENV" "$COMPX" "${SUB[@]}"
   fi
-  exec "$COMPX"
+  exec env "$EXENV" "$COMPX"
 fi
 exec "$DOCKEXE" "${ARGS[@]}"
