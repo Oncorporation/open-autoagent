@@ -25,3 +25,7 @@ dev/
 uv.lock
 
 /.vs
+
+# local run artifacts
+run-slate.log
+jobs/*/

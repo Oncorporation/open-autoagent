@@ -1,0 +1,86 @@
+#!/bin/bash
+# Harbor-local docker shim: makes Windows-native Docker Desktop work when
+# Harbor (running in WSL) hands it WSL mount paths and invokes the compose
+# plugin. Two fixes:
+#   1. Rewrite absolute WSL mount paths  /mnt/<x>/...   ->   <X>:/...
+#      (the Windows Go CLI otherwise resolves "/mnt/..." as drive-root
+#      relative and looks for  X:\mnt\...  which does not exist).
+#   2. Route the `compose` subcommand to the standalone docker-compose.exe,
+#      because `docker.exe compose` (plugin dispatch) SIGBUSes in this
+#      WSL interop while the standalone compose binary works.
+export DOCKER_HOST="${DOCKER_HOST:-unix:///var/run/docker.sock}"
+DOCKEXE="/mnt/c/Program Files/Docker/Docker/resources/bin/docker.exe"
+COMPX="/mnt/c/Program Files/Docker/Docker/resources/cli-plugins/docker-compose.exe"
+
+rewrite() {
+  local a="$1"
+  if [[ "$a" =~ ^/mnt/([a-zA-Z])/(.*)$ ]]; then
+    local L; L=$(tr '[:lower:]' '[:upper:]' <<<"${BASH_REMATCH[1]}")
+    printf '%s:/%s' "$L" "${BASH_REMATCH[2]}"
+  else
+    printf '%s' "$a"
+  fi
+}
+
+ARGS=()
+for a in "$@"; do ARGS+=("$(rewrite "$a")"); done
+
+# WSL->Windows interop DROPS environment variables (verified: cmd.exe sees
+# none), so Harbor's CONTEXT_DIR / PREBUILT_IMAGE_NAME never reach the
+# Windows compose process. Re-inject them via --env-file (drive-form paths).
+ENVFILE=""
+EFLAGS=()
+have_env=0
+for var in CONTEXT_DIR PROJECT_DIR PREBUILT_IMAGE_NAME; do
+  if [ -n "${!var}" ]; then
+    have_env=1; break
+  fi
+done
+if [ "$have_env" = "1" ]; then
+  # env file must physically live where the Windows compose process can
+  # read it (WSL /tmp is not visible to Windows).
+  RAW="$(mktemp -t "harbor-shim-env.XXXXXX" 2>/dev/null || mktemp)"
+  if [[ "$RAW" != /mnt/* ]]; then
+    ENVFILE="/mnt/d/tmp/harbor/envshim.$$"
+    cp "$RAW" "$ENVFILE"
+  else
+    ENVFILE="$RAW"
+  fi
+  for var in CONTEXT_DIR PROJECT_DIR PREBUILT_IMAGE_NAME; do
+    if [ -n "${!var}" ]; then
+      printf '%s=%s\n' "$var" "$(rewrite "${!var}")" >> "$ENVFILE"
+    fi
+  done
+  EFLAGS+=("--env-file" "$(rewrite "$ENVFILE")")
+fi
+
+if [ "${#ARGS[@]}" -gt 0 ] && [ "${ARGS[0]}" = "compose" ]; then
+  # Bind-mount SOURCE fix (verified 2026-07): the Windows daemon resolves
+  # volume sources on Windows. WSL paths in the compose file body
+  # (/mnt/d/tmp/x) silently become auto-created empty C:\mnt\d\tmp\x
+  # dirs => mounts no-op and container writes vanish. Drive form works.
+  # Rewrite only files passed via -f / --file; container /logs dests
+  # (no /mnt/ prefix) are untouched by the regex.
+  _f=()
+  _prev=0
+  for a in "${ARGS[@]}"; do
+    if [ "$_prev" = "1" ]; then _f+=("$a"); fi
+    case "$a" in
+      -f|--file) _prev=1 ;;
+      --file=*)  _f+=("${a#--file=}") ;;
+      *)         _prev=0 ;;
+    esac
+  done
+  for f in "${_f[@]}"; do
+    [ -f "$f" ] || continue
+    case "$f" in *.json|*.yml|*.yaml|*compose*) ;; *) continue ;; esac
+    sed -E -i 's#/mnt/([a-zA-Z])/#\U\1:/#g' "$f" 2>/dev/null
+  done
+  # --env-file is a global compose flag: it must precede the subcommand.
+  SUB=("${EFLAGS[@]}" "${ARGS[@]:1}")
+  if [ "${#SUB[@]}" -gt 0 ]; then
+    exec "$COMPX" "${SUB[@]}"
+  fi
+  exec "$COMPX"
+fi
+exec "$DOCKEXE" "${ARGS[@]}"

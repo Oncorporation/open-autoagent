@@ -6,7 +6,7 @@ import json
 import time
 from datetime import datetime, timezone
 
-from agents import Agent, Runner, function_tool
+from agents import Agent, Runner, OpenAIChatCompletionsModel, function_tool
 from agents.items import (
     ItemHelpers,
     MessageOutputItem,
@@ -64,10 +64,25 @@ def create_agent(environment: BaseEnvironment) -> Agent:
     """Build the agent. Modify to add handoffs, sub-agents, or agent-as-tool."""
     tools = create_tools(environment)
     
-    # Build LiteLLM-compatible model string
+    # Build the model. Ollama is driven via its OpenAI-compatible /v1
+    # endpoint (litellm's "ollama/" chat prefixes are NOT parsed by the
+    # openai-agents 0.20.0 SDK — it rejects them with "Unknown prefix").
     if LLM_PROVIDER == "ollama":
-        # Ollama uses custom base URL format
-        model_string = f"ollama_chat/{MODEL}" if not LLM_BASE_URL else f"ollama_chat/{MODEL}"
+        base_url = (LLM_BASE_URL or "http://localhost:11434").rstrip("/")
+        if not base_url.endswith("/v1"):
+            base_url += "/v1"
+        from openai import AsyncOpenAI
+
+        llm = OpenAIChatCompletionsModel(
+            model=MODEL,
+            openai_client=AsyncOpenAI(base_url=base_url, api_key="ollama", timeout=600.0),
+        )
+        return Agent(
+            name="autoagent",
+            instructions=SYSTEM_PROMPT,
+            tools=tools,
+            model=llm,
+        )
     elif LLM_PROVIDER == "azure":
         # Azure uses deployment name format
         model_string = f"azure/{MODEL}"
